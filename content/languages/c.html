@@ -1,0 +1,79 @@
+---
+title: Floating-point cheat sheet for C
+description: tips for using floating-point, arbitrary-precision, and fixed-point numbers in C
+---
+
+Floating-Point Types
+---
+C has [IEEE 754](https://en.wikipedia.org/wiki/IEEE_754) single and double precision types supported by keywords:
+
+    float f = 0.1f;
+    double d = 0.1;
+    long double ld = 0.1L;
+
+
+Because of binary floating-point representation, some decimal fractions cannot be represented exactly (e.g., 1/10 → 0.1 or π), so small rounding errors can occur. In fact, in this naive example we have:
+
+    #include <stdio.h>
+
+    int main() {
+        double pi = 3.1415926535897932384626433832795028841971;
+        double y = 0.1;
+        printf("%.30f\n", pi + y);
+        // may show small error
+        // input:   3.1415926535897932384626433832795028841971
+        // output:  3.241592653589793204815805438557
+    }
+
+So we perform rounding.
+
+Decimal Types
+-------------
+C does not have a built-in decimal type, but exact decimal arithmetic can be done using libraries like [GMP/MPFR](https://gmplib.org/).
+
+    #include <gmp.h>
+
+    int main(void) {
+        mpf_set_default_prec(256);
+        mpf_t pi;
+        mpf_init_set_str(pi, "3.1415926535897932384626433832795028841971", 10);
+        // output:            3.14159265358979323846264338327950288419710000000000
+        gmp_printf("%.50Ff\n", pi);
+        mpf_clear(pi);
+        return 0;
+    }
+
+Otherwise, arbitrary-precision libraries allow you exact storage up to the specified precision but rounding is done manually when needed.
+
+Fixed-Point Types
+-----------------
+C does not have built-in fixed-point types, but you can implement them using integers with a fixed scaling factor.
+
+    #include <stdio.h>
+
+    #define SCALE 65536  // 2^16 scaling factor
+
+    int main() {
+        double pi = 3.1415926535897932384626433832795028841971;
+        // output:  3.1415863037109375 (limited by 16-bit fractional precision
+
+        int pi_fixed = (int)(pi * SCALE);
+        double pi_value = (double)pi_fixed / SCALE;
+        printf("%.16f\n", pi_value);
+
+        return 0;
+    }
+
+
+Resources
+---------
+* [C Standard Library Reference](https://en.cppreference.com/w/c)
+* [IEEE 754 Standard](https://en.wikipedia.org/wiki/IEEE_754)
+* [float type](https://en.cppreference.com/w/c/language/arithmetic_types#Real_floating_types)
+* [double type](https://en.cppreference.com/w/c/language/arithmetic_types#Real_floating_types)
+* [long double type](https://en.cppreference.com/w/c/language/arithmetic_types#Real_floating_types)
+* [GMP library (GNU Multiple Precision)](https://gmplib.org/)
+* [MPFR library (Multiple Precision Floating-Point)](https://www.mpfr.org/)
+* [Fixed-point arithmetic](https://en.wikipedia.org/wiki/Fixed-point_arithmetic)
+* [Math functions (math.h)](https://en.cppreference.com/w/c/numeric/math)
+
