@@ -1,4 +1,4 @@
-http://floating-point-gui.de aims to provide both short and simple 
+http://floating-point-gui.de aims to provide both short and simple
 answers to the common recurring questions of novice programmers
 about floating-point numbers not "adding up" correctly, and
 more in-depth information about how IEEE 754 floats work,
@@ -14,3 +14,13 @@ process. I will not accept pull requests that edit these files.
 
 The site is published under the Creative Commons Attribution License (BY):
 http://creativecommons.org/licenses/by/3.0/
+
+
+FORK NOTES
+This is an actively maintained fork of floating-point-gui.de
+by Michael Borgwardt, published under CC BY 3.0:
+http://creativecommons.org/licenses/by/3.0/
+
+Changes in this fork:
+- Added C language section (content/languages/c.md)
+
