@@ -41,6 +41,46 @@ Using a specific rounding mode:
 		new BigDecimal("1.25").setScale(1, BigDecimal.prototype.ROUND_HALF_UP);
 
 
+NaN === NaN
+-----------
+In JavaScript there are two main ways of checking equality: *strict equality* (`===`)
+and *same-value equality* (`Object.is()`). They disagree in exactly two places, and
+both disagreements come from the IEEE 754 standard rather than from JavaScript itself.
+
+		NaN === NaN;        // false
+		Object.is(NaN, NaN); // true
+
+NaN not being equal to itself is not a mistake — the IEEE 754 committee justified it
+with three practical arguments:
+
+First, making `NaN === NaN` true would not preserve reflexivity, it would only fake it:
+`x === x` stands for "equal things are interchangeable", but NaN values are not
+interchangeable — they may come from different undefined operations (`0/0`,
+`Math.log(-1)`) and represent different unknown quantities.
+
+Second, consistency: `x === y` should agree with `x - y === 0`. Since
+`NaN - NaN` is `NaN`, and `NaN` is not zero, `NaN === NaN` has to be false.
+
+Third, the detection hack: at the time, languages had no `isNaN()` function, and
+waiting for every language to adopt one was not an option — so `x !== x` was
+guaranteed by the standard itself as a portable way to detect NaN. It still works
+today, although `Number.isNaN(x)` is now the idiomatic check.
+
+0 === -0
+--------
+The other disagreement goes in the opposite direction: strict equality follows
+IEEE 754 and treats the two zeros as equal, while `Object.is()` distinguishes them.
+
+		0 === -0;         // true
+		Object.is(0, -0); // false
+
+This is deliberate design, not a bug: for most arithmetic, the sign of zero is
+irrelevant, so `===` hides it. Use `Object.is()` in the rare cases where the
+distinction matters (for example, detecting which side a rounding came from).
+
+In short: use `===` for everyday comparison, `Object.is()` when identity matters —
+NaN detection and distinguishing `-0`.
+
 Resources 
 ---------
 * [BigDecimal for JavaScript](https://github.com/dtrebbien/BigDecimal.js)
@@ -49,3 +89,5 @@ Resources
   * [parseFloat()](https://developer.mozilla.org/en/JavaScript/Reference/Global_Objects/parseFloat)
   * [toPrecision()](https://developer.mozilla.org/en/JavaScript/Reference/Global_Objects/Number/toPrecision)
   * [toFixed()](https://developer.mozilla.org/en/JavaScript/Reference/Global_Objects/Number/toFixed)
+  * [Object.is()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object/is)
+  * [Stephen Canon's answer on the IEEE 754 NaN rationale](https://stackoverflow.com/a/1573715)
